@@ -1,9 +1,54 @@
 <?php
     $pageTitle = 'Mes réservations';
     $activePage = 'reservations.php';
+
     require_once '../includes/auth.php';
     require_once '../config/database.php';
-    require_once '../includes/header.php';?>
+
+    $passenger_id = $_SESSION['user_id'];
+
+    $sql = "SELECT reservations.*,
+                   trips.departure_city,
+                   trips.arrival_city,
+                   trips.date,
+                   trips.time,
+                   trips.price,
+                   users.name AS driver_name
+            FROM reservations
+            INNER JOIN trips ON reservations.trip_id = trips.id
+            INNER JOIN users ON trips.driver_id = users.id
+            WHERE reservations.passenger_id = ?";
+
+    $stmt = mysqli_prepare($conn, $sql);
+    mysqli_stmt_bind_param($stmt, 'i', $passenger_id);
+    mysqli_stmt_execute($stmt);
+
+    $reservations = mysqli_stmt_get_result($stmt);
+
+    if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+
+        $reservation_id = filter_input(INPUT_POST, 'id', FILTER_VALIDATE_INT);
+        $passenger_id = $_SESSION['user_id'];
+
+        if ($reservation_id) {
+
+            $sql = "UPDATE reservations SET status = 'cancelled' WHERE id = ? AND passenger_id = ? AND status IN ('pending', 'confirmed')";
+
+            $stmt = mysqli_prepare($conn, $sql);
+
+            mysqli_stmt_bind_param(
+                $stmt,
+                'ii',
+                $reservation_id,
+                $passenger_id
+            );
+
+            mysqli_stmt_execute($stmt);
+        }
+    }
+
+    require_once '../includes/header.php';
+?>
 
 <main>
 
@@ -17,7 +62,7 @@
                 </p>
             </div>
 
-            <a class="btn btn-primary" href="trajets.php">
+            <a class="btn btn-primary" href="trips.php">
                 Rechercher un trajet
             </a>
         </div>
@@ -43,74 +88,96 @@
 
                 <tbody>
 
-                    <tr>
-                        <td>
-                            <strong>Safi → Marrakech</strong>
-                            <small>Yassine M.</small>
-                        </td>
+                    <?php while ($reservation = mysqli_fetch_assoc($reservations)): ?>
 
-                        <td>23/12/2026 · 09:00</td>
-                        <td>2</td>
-                        <td>150 DH</td>
+                        <tr>
+                            <td>
+                                <strong>
+                                    <?= htmlspecialchars($reservation['departure_city']) ?>
+                                    →
+                                    <?= htmlspecialchars($reservation['arrival_city']) ?>
+                                </strong>
 
-                        <td>
-                            <span class="status available">
-                                Confirmée
-                            </span>
-                        </td>
+                                <small>
+                                    <?= htmlspecialchars($reservation['driver_name']) ?>
+                                </small>
+                            </td>
 
-                        <td>
-                            <button class="text-button" type="button" data-preview>
-                                Annuler
-                            </button>
-                        </td>
-                    </tr>
+                            <td>
+                                <?= date('d/m/Y', strtotime($reservation['date'])) ?>
+                                ·
+                                <?= htmlspecialchars(substr($reservation['time'], 0, 5)) ?>
+                            </td>
 
-                    <tr>
-                        <td>
-                            <strong>Casablanca → Rabat</strong>
-                            <small>Salma B.</small>
-                        </td>
+                            <td><?= $reservation['seats'] ?></td>
 
-                        <td>24/12/2026 · 08:30</td>
-                        <td>1</td>
-                        <td>50 DH</td>
+                            <td>
+                                <?= $reservation['seats'] * $reservation['price'] ?> DH
+                            </td>
 
-                        <td>
-                            <span class="status pending">
-                                En attente
-                            </span>
-                        </td>
+                            <td>
+                                <?php if ($reservation['status'] === 'confirmed'): ?>
 
-                        <td>
-                            <button class="text-button" type="button" data-preview>
-                                Annuler
-                            </button>
-                        </td>
-                    </tr>
+                                    <span class="status available">
+                                        Confirmée
+                                    </span>
 
-                    <tr>
-                        <td>
-                            <strong>Agadir → Safi</strong>
-                            <small>Amine E.</small>
-                        </td>
+                                <?php elseif ($reservation['status'] === 'pending'): ?>
 
-                        <td>18/12/2026 · 10:00</td>
-                        <td>1</td>
-                        <td>80 DH</td>
+                                    <span class="status pending">
+                                        En attente
+                                    </span>
 
-                        <td>
-                            <span class="status complete">
-                                Terminée
-                            </span>
-                        </td>
+                                <?php elseif ($reservation['status'] === 'completed'): ?>
 
-                        <td>
-                            <a class="text-link" href="avis.php">
-                                Laisser un avis
-                            </a>
-                        </td>
-                    </tr>
+                                    <span class="status complete">
+                                        Terminée
+                                    </span>
+
+                                <?php elseif ($reservation['status'] === 'cancelled'): ?>
+
+                                    <span class="status">
+                                        Annulée
+                                    </span>
+
+                                <?php endif; ?>
+                            </td>
+
+                            <td>
+                                <?php if ($reservation['status'] === 'completed'): ?>
+
+                                    <a class="text-link"
+                                       href="avis.php?id=<?= $reservation['id'] ?>">
+                                        Laisser un avis
+                                    </a>
+
+                                <?php elseif ($reservation['status'] === 'pending' ||
+                                              $reservation['status'] === 'confirmed'): ?>
+
+                                    <form action="" method="POST" style="display: inline;" onsubmit="return confirm('Voulez-vous annuler cette réservation ?')">
+                                        <input type="hidden" name="id" value="<?= $reservation['id'] ?>">
+                                        <button class="text-button" type="submit">
+                                            Annuler
+                                        </button>
+                                    </form>
+
+                                <?php else: ?>
+
+                                    —
+
+                                <?php endif; ?>
+                            </td>
+                        </tr>
+
+                    <?php endwhile; ?>
+
+                    <?php if (mysqli_num_rows($reservations) === 0): ?>
+                        <tr>
+                            <td colspan="6">
+                                Aucune réservation trouvée.
+                            </td>
+                        </tr>
+                    <?php endif; ?>
 
                 </tbody>
             </table>
