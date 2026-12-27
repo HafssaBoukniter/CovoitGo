@@ -40,11 +40,9 @@ VALUES
 SELECT t.departure_city,t.arrival_city, t.date , t.time , t.price , t.total_seats , t.status , u.name AS driver FROM trips AS t INNER JOIN users AS u ON u.id = t.driver_id;
 
 --3. Compter les trajets de chaque conducteur.
-SELECT u.name AS driver ,COUNT(t.driver_id) AS total_trajet  FROM trips AS t INNER JOIN users AS u ON t.driver_id = u.id GROUP BY t.driver_id; 
-
+SELECT u.name AS driver, COUNT(t.id) AS total_trajet FROM users AS u LEFT JOIN trips AS t ON u.id = t.driver_id WHERE u.type = 'driver' GROUP BY u.id, u.name;
 --4. Additionner les places réservées par trajet.
-SELECT departure_city , arrival_city , SUM(r.seats) AS totale_places FROM trips AS t INNER JOIN reservations AS r ON t.id = r.trip_id GROUP BY t.departure_city , t.arrival_city ;
-
+SELECT t.id, t.departure_city, t.arrival_city, SUM(r.seats), 0 AS totale_places FROM trips AS t LEFT JOIN reservations AS r ON t.id = r.trip_id AND r.status = 'confirmed' GROUP BY t.id, t.departure_city, t.arrival_city;
 --5. Modifier un prix, puis supprimer un avis.
 UPDATE trips SET price = 100 WHERE id = 3;
 DELETE FROM reviews WHERE id = 2;
