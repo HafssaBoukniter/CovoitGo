@@ -21,14 +21,24 @@
 
         if ($action === 'delete' && $id) {
 
-            $sql = "DELETE FROM trips WHERE id = ? AND driver_id = ?";
+            try {
+                $sql = "DELETE FROM trips WHERE id = ? AND driver_id = ?";
 
-            $stmt = mysqli_prepare($conn, $sql);
-            mysqli_stmt_bind_param($stmt, 'ii', $id, $driver_id);
-            mysqli_stmt_execute($stmt);
+                $stmt = mysqli_prepare($conn, $sql);
+                mysqli_stmt_bind_param($stmt, 'ii', $id, $driver_id);
+                mysqli_stmt_execute($stmt);
 
-            header('Location: mes-trajets.php');
-            exit;
+                header('Location: mes-trajets.php');
+                exit;
+
+            } catch (mysqli_sql_exception $e) {
+
+                if ($e->getCode() === 1451) {
+                    $erreur = "Impossible de supprimer ce trajet car il contient des réservations.";
+                } else {
+                    $erreur = "Erreur lors de la suppression.";
+                }
+            }
         }
 
         if ($action === 'confirm' && $id) {
