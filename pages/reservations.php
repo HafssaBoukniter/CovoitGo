@@ -144,7 +144,7 @@
                             </td>
 
                             <td>
-                                <?php if ($reservation['status'] === 'completed'): ?>
+                                <?php if ($reservation['status'] === 'confirmed' && $reservation['date'] < date('Y-m-d')): ?>
 
                                     <a class="text-link"
                                        href="avis.php?id=<?= $reservation['id'] ?>">

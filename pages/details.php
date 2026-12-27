@@ -84,6 +84,22 @@
         }
     }
 
+    $sql = "SELECT reviews.rating,
+               reviews.comment,
+               users.name
+        FROM reviews
+        INNER JOIN reservations
+        ON reviews.reservation_id = reservations.id
+        INNER JOIN users
+        ON reservations.passenger_id = users.id
+        WHERE reservations.trip_id = ?";
+
+    $stmt = mysqli_prepare($conn, $sql);
+    mysqli_stmt_bind_param($stmt, 'i', $id);
+    mysqli_stmt_execute($stmt);
+
+    $reviews = mysqli_stmt_get_result($stmt);
+
     require_once '../includes/header.php';
 ?>
 
@@ -143,7 +159,25 @@
 
                 <h2 class="mt">Avis des passagers</h2>
 
-                <p>Les avis seront affichés ici.</p>
+                <?php if (mysqli_num_rows($reviews) > 0): ?>
+
+                    <?php while ($review = mysqli_fetch_assoc($reviews)): ?>
+
+                        <div>
+                            <strong><?= htmlspecialchars($review['name']) ?></strong>
+
+                            <p><?= $review['rating'] ?>/5</p>
+
+                            <p><?= htmlspecialchars($review['comment']) ?></p>
+                        </div>
+
+                    <?php endwhile; ?>
+
+                <?php else: ?>
+
+                    <p>Aucun avis pour ce trajet.</p>
+
+                <?php endif; ?>
 
             </div>
 
