@@ -1,14 +1,14 @@
 <?php
     $pageTitle = 'Mes réservations';
     $activePage = 'reservations.php';
-
+    
     require_once '../includes/auth.php';
 
     if ($_SESSION['type'] !== 'passenger') {
         header('Location: ../index.php');
         exit;
     }
-    
+
     require_once '../config/database.php';
 
     $passenger_id = $_SESSION['user_id'];
@@ -71,11 +71,8 @@
         exit;
     }
 
-require_once '../includes/header.php';
-?>
-
     require_once '../includes/header.php';
-?>
+?>  
 
 <main>
 

@@ -53,6 +53,11 @@
             exit;
         }
 
+        if (($_SESSION['type'] ?? '') !== 'passenger') {
+            header('Location: ../index.php');
+            exit;
+        }
+
         $seats = filter_input(INPUT_POST, 'seats', FILTER_VALIDATE_INT);
         $status = 'pending';
 

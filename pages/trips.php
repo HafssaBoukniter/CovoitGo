@@ -6,6 +6,7 @@
     $isConnected = isset($_SESSION["user_id"]);
 
     $pageTitle = 'Tous les trajets';
+    $activePage = $activePage ?? '';
 
     require_once '../config/database.php';
 

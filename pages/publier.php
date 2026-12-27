@@ -4,7 +4,7 @@
     $activePage = 'publier.php';
     require_once '../config/database.php';
 
-    if ($_SESSION['type'] !== 'driver') {
+    if (($_SESSION['type'] ?? '') !== 'driver') {
         header('Location: ../index.php');
         exit;
     }

@@ -7,7 +7,7 @@ VALUES
 ('Amine Amrani', 'amine@gmail.com', '0623456789', 'pass123', 'driver'),
 ('Sara Idrissi', 'sara@gmail.com', '0634567890', 'pass123', 'passenger'),
 ('Salma Bennani', 'salma@gmail.com', '0645678901', 'pass123', 'passenger'),
-('Omar Alaoui', 'omar@gmail.com', '0656789012', 'pass123', 'passenger')
+('Omar Alaoui', 'omar@gmail.com', '0656789012', 'pass123', 'passenger');
 
 INSERT INTO trips (departure_city, arrival_city, date, time, price, total_seats, status, driver_id)
 VALUES
