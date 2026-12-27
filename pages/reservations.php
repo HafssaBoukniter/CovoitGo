@@ -3,6 +3,12 @@
     $activePage = 'reservations.php';
 
     require_once '../includes/auth.php';
+
+    if ($_SESSION['type'] !== 'passenger') {
+        header('Location: ../index.php');
+        exit;
+    }
+    
     require_once '../config/database.php';
 
     $passenger_id = $_SESSION['user_id'];
@@ -28,24 +34,45 @@
     if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         $reservation_id = filter_input(INPUT_POST, 'id', FILTER_VALIDATE_INT);
-        $passenger_id = $_SESSION['user_id'];
 
         if ($reservation_id) {
 
-            $sql = "UPDATE reservations SET status = 'cancelled' WHERE id = ? AND passenger_id = ? AND status IN ('pending', 'confirmed')";
+            $sql = "UPDATE reservations
+                    SET status = 'cancelled'
+                    WHERE id = ? AND passenger_id = ?
+                    AND status IN ('pending', 'confirmed')";
 
             $stmt = mysqli_prepare($conn, $sql);
-
-            mysqli_stmt_bind_param(
-                $stmt,
-                'ii',
-                $reservation_id,
-                $passenger_id
-            );
-
+            mysqli_stmt_bind_param($stmt, 'ii', $reservation_id, $passenger_id);
             mysqli_stmt_execute($stmt);
+
+            if (mysqli_stmt_affected_rows($stmt) > 0) {
+
+                $sql = "UPDATE trips
+                        SET status = 'disponible'
+                        WHERE id = (
+                            SELECT trip_id FROM reservations
+                            WHERE id = ? AND passenger_id = ?
+                        )
+                        AND total_seats > (
+                            SELECT COALESCE(SUM(seats), 0)
+                            FROM reservations
+                            WHERE trip_id = trips.id
+                            AND status = 'confirmed'
+                        )";
+
+                $stmt = mysqli_prepare($conn, $sql);
+                mysqli_stmt_bind_param($stmt, 'ii', $reservation_id, $passenger_id);
+                mysqli_stmt_execute($stmt);
+            }
         }
+
+        header('Location: reservations.php');
+        exit;
     }
+
+require_once '../includes/header.php';
+?>
 
     require_once '../includes/header.php';
 ?>

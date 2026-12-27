@@ -25,6 +25,7 @@ CREATE TABLE reservations (
     id INT PRIMARY KEY AUTO_INCREMENT,
     passenger_id INT NOT NULL,
     trip_id INT NOT NULL,
+    seats INT NOT NULL CHECK (seats > 0),
     status VARCHAR(20) NOT NULL,
     FOREIGN KEY (passenger_id) REFERENCES users(id),
     FOREIGN KEY (trip_id) REFERENCES trips(id)

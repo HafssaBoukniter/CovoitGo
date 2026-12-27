@@ -1,6 +1,11 @@
 <?php
     require_once '../includes/auth.php';
 
+    if ($_SESSION['type'] !== 'driver') {
+        header('Location: ../index.php');
+        exit;
+    }
+
     $pageTitle = 'Mes trajets';
     $activePage = 'mes-trajets.php';
 

@@ -147,6 +147,19 @@ Ouvrir l'adresse suivante dans le navigateur :
 http://localhost:8080
 ```
 
+
+Créer un fichier `.env` à la racine du projet et renseigner les variables suivantes :
+
+```env
+MYSQL_HOST=
+MYSQL_PORT=
+MYSQL_DATABASE=
+MYSQL_USER=
+MYSQL_PASSWORD=
+MYSQL_ROOT_PASSWORD=
+```
+
+
 ## Sécurité
 
 - Requêtes préparées avec MySQLi pour prévenir les injections SQL.

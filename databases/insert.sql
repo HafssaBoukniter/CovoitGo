@@ -18,16 +18,16 @@ VALUES
 ('Safi', 'Agadir', '2026-12-29', '07:30:00', 120, 4, 'disponible', 1),
 ('Rabat', 'Tanger', '2026-12-30', '11:00:00', 150, 3, 'disponible', 2);
 
-INSERT INTO reservations (passenger_id, trip_id, status)
+INSERT INTO reservations (passenger_id, trip_id, seats, status)
 VALUES
-(3, 1, 'confirmed'),
-(4, 1, 'confirmed'),
-(5, 2, 'pending'),
-(3, 3, 'confirmed'),
-(4, 4, 'pending'),
-(5, 5, 'confirmed'),
-(3, 6, 'cancelled'),
-(4, 6, 'confirmed');
+(3, 1, 1, 'confirmed'),
+(4, 1, 2, 'confirmed'),
+(5, 2, 1, 'pending'),
+(3, 3, 2, 'confirmed'),
+(4, 4, 1, 'pending'),
+(5, 5, 2, 'confirmed'),
+(3, 6, 1, 'cancelled'),
+(4, 6, 1, 'confirmed');
 
 INSERT INTO reviews (reservation_id, rating, comment)
 VALUES

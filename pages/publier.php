@@ -4,6 +4,11 @@
     $activePage = 'publier.php';
     require_once '../config/database.php';
 
+    if ($_SESSION['type'] !== 'driver') {
+        header('Location: ../index.php');
+        exit;
+    }
+
     if (!isset($_SESSION['user_id'])) {
         header('Location: login.php');
         exit;
@@ -12,12 +17,12 @@
     $erreur = "";
 
     if($_SERVER["REQUEST_METHOD"] === 'POST'){
-        $departure_city = trim($_POST["departure_city"]) ?? '';
-        $arrival_city = trim($_POST["arrival_city"]) ?? '';
-        $date = trim($_POST["date"]) ?? '';
-        $time = trim($_POST["time"]) ?? '';
-        $price = trim($_POST["price"]) ?? '';
-        $total_seats = trim($_POST["total_seats"]) ?? '';
+        $departure_city = trim($_POST["departure_city"] ?? '');
+        $arrival_city = trim($_POST["arrival_city"] ?? '');
+        $date = trim($_POST["date"] ?? '');
+        $time = trim($_POST["time"] ?? '');
+        $price = trim($_POST["price"] ?? '');
+        $total_seats = trim($_POST["total_seats"] ?? '');
         $status = 'disponible';
         $driver_id = $_SESSION["user_id"];
 

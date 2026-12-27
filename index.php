@@ -169,7 +169,7 @@
                 <p>Proposez vos places libres aux autres voyageurs.</p>
             </div>
 
-            <a class="btn btn-white" href="publier.php">
+            <a class="btn btn-white" href="pages/publier.php">
                 Publier un trajet
             </a>
 

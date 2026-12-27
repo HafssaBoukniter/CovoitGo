@@ -1,6 +1,11 @@
 <?php
 require_once '../includes/auth.php';
 
+if ($_SESSION['type'] !== 'passenger') {
+    header('Location: ../index.php');
+    exit;
+}
+
 $pageTitle = 'Laisser un avis';
 $activePage = 'reservations.php';
 

@@ -11,6 +11,10 @@
 
     $erreur = '';
 
+    if (($_SESSION['type'] ?? '') !== 'passenger') {
+        $erreur = "Seuls les passagers peuvent réserver un trajet.";
+    }
+
     $id = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
 
     $sql = "SELECT * FROM trips WHERE id = ?";
@@ -222,7 +226,7 @@
 
                 <button class="btn btn-primary btn-block"
                         type="submit"
-                        <?= (!$isConnected || $remaining_seats <= 0) ? 'disabled' : '' ?>>
+                        <?= (!$isConnected || ($_SESSION['type'] ?? '') !== 'passenger' || $remaining_seats <= 0) ? 'disabled' : '' ?>>
 
                     <?= $remaining_seats <= 0 ? 'Complet' : 'Réserver' ?>
 
